@@ -1,0 +1,921 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.5, user-scalable=yes">
+    <title>玻璃态 · 卡密管理后台（自适应）</title>
+    <!-- Font Awesome 6 (免费) 用于图标 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        }
+
+        body {
+            min-height: 100vh;
+            background: radial-gradient(circle at 30% 20%, #1b2a3a, #0b1219);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 12px;
+        }
+
+        /* 主容器——玻璃面板 */
+        .glass-panel {
+            width: 1400px;
+            max-width: 100%;
+            background: rgba(20, 30, 45, 0.4);
+            backdrop-filter: blur(16px) saturate(180%);
+            -webkit-backdrop-filter: blur(16px) saturate(180%);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            border-radius: 32px;
+            padding: 24px 28px;
+            box-shadow: 0 30px 50px rgba(0, 0, 0, 0.6), inset 0 1px 2px rgba(255,255,255,0.1);
+            color: #f0f4fa;
+        }
+
+        /* 标题行 */
+        .header-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .title-area {
+            display: flex;
+            align-items: baseline;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .title-area h1 {
+            font-size: 26px;
+            font-weight: 600;
+            letter-spacing: 1px;
+            background: linear-gradient(135deg, #ffffff, #cfdeff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .version-badge {
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255,255,255,0.2);
+            border-radius: 40px;
+            padding: 5px 14px;
+            font-size: 15px;
+            font-weight: 400;
+            backdrop-filter: blur(4px);
+            color: #b9d0ff;
+            white-space: nowrap;
+        }
+
+        .top-actions {
+            display: flex;
+            gap: 15px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        /* 搜索框 */
+        .search-wrapper {
+            display: flex;
+            align-items: center;
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid rgba(255,255,255,0.15);
+            border-radius: 60px;
+            padding: 8px 16px;
+            backdrop-filter: blur(8px);
+            width: 260px;
+            min-width: 200px;
+        }
+
+        .search-wrapper i {
+            color: #9bb2ff;
+            font-size: 18px;
+            margin-right: 8px;
+        }
+
+        .search-wrapper input {
+            background: transparent;
+            border: none;
+            outline: none;
+            color: white;
+            font-size: 15px;
+            width: 100%;
+        }
+
+        .search-wrapper input::placeholder {
+            color: rgba(200, 215, 255, 0.6);
+            font-weight: 300;
+        }
+
+        /* 十生成按钮 */
+        .btn-decagen {
+            background: rgba(70, 130, 255, 0.25);
+            border: 1.5px solid rgba(90, 160, 255, 0.6);
+            border-radius: 40px;
+            padding: 8px 20px;
+            font-size: 15px;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: #c2dcff;
+            cursor: pointer;
+            transition: 0.2s;
+            backdrop-filter: blur(8px);
+            white-space: nowrap;
+        }
+
+        .btn-decagen:hover {
+            background: rgba(70, 130, 255, 0.4);
+            border-color: #6aa9ff;
+            color: white;
+            box-shadow: 0 0 15px rgba(70,130,255,0.3);
+        }
+
+        /* 统计卡片 */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 18px;
+            margin-bottom: 24px;
+        }
+
+        .stat-card {
+            background: rgba(18, 28, 40, 0.6);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 24px;
+            padding: 18px 16px;
+            box-shadow: 0 15px 25px -10px rgba(0,0,0,0.5);
+            transition: transform 0.2s, border-color 0.2s;
+        }
+
+        .stat-card:hover {
+            border-color: rgba(130, 180, 255, 0.5);
+            transform: translateY(-2px);
+        }
+
+        .stat-label {
+            font-size: 16px;
+            font-weight: 400;
+            color: #b6cbff;
+            letter-spacing: 0.3px;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .stat-number {
+            font-size: 36px;
+            font-weight: 600;
+            color: white;
+            line-height: 1.1;
+            text-shadow: 0 2px 5px rgba(0,30,100,0.5);
+        }
+
+        /* 快速过滤条 + 添加区域 */
+        .filter-bar {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 25px;
+            gap: 15px;
+        }
+
+        .filter-tabs {
+            display: flex;
+            gap: 8px;
+            background: rgba(0, 0, 0, 0.2);
+            padding: 5px 8px;
+            border-radius: 50px;
+            backdrop-filter: blur(4px);
+            border: 1px solid rgba(255,255,255,0.05);
+            flex-wrap: wrap;
+        }
+
+        .filter-tab {
+            padding: 6px 18px;
+            border-radius: 40px;
+            font-size: 14px;
+            font-weight: 500;
+            background: transparent;
+            color: #ccdcff;
+            cursor: pointer;
+            transition: 0.15s;
+            border: 1px solid transparent;
+            white-space: nowrap;
+        }
+
+        .filter-tab.active {
+            background: rgba(50, 120, 255, 0.35);
+            border: 1px solid rgba(110, 170, 255, 0.7);
+            color: white;
+            box-shadow: 0 4px 10px rgba(0,80,255,0.2);
+        }
+
+        .add-section {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            flex-wrap: wrap;
+            flex: 1 1 auto;
+            justify-content: flex-end;
+        }
+
+        .add-input {
+            background: rgba(0, 0, 0, 0.25);
+            border: 1px solid rgba(255,255,255,0.15);
+            border-radius: 40px;
+            padding: 10px 18px;
+            min-width: 200px;
+            flex: 2 1 220px;
+            color: white;
+            font-size: 14px;
+            backdrop-filter: blur(4px);
+        }
+
+        .add-input::placeholder {
+            color: rgba(190, 205, 255, 0.6);
+        }
+
+        .btn-glass {
+            background: rgba(45, 70, 120, 0.5);
+            border: 1px solid rgba(255,255,255,0.15);
+            backdrop-filter: blur(8px);
+            border-radius: 40px;
+            padding: 10px 18px;
+            font-size: 14px;
+            font-weight: 500;
+            color: #e0edff;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+            transition: 0.2s;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+            white-space: nowrap;
+        }
+
+        .btn-glass:hover {
+            background: rgba(70, 120, 220, 0.6);
+            border-color: rgba(150, 200, 255, 0.7);
+            color: white;
+        }
+
+        .btn-glass i {
+            font-size: 15px;
+        }
+
+        /* 表格区域 */
+        .table-container {
+            background: rgba(10, 18, 28, 0.4);
+            backdrop-filter: blur(8px);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 24px;
+            padding: 16px 12px;
+            margin-bottom: 24px;
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 900px;  /* 确保小屏可滑动，但内容不挤爆 */
+        }
+
+        th {
+            text-align: left;
+            padding: 14px 10px;
+            font-weight: 500;
+            color: #b0c8ff;
+            font-size: 14px;
+            letter-spacing: 0.2px;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+        }
+
+        td {
+            padding: 12px 10px;
+            border-bottom: 1px solid rgba(255,255,255,0.05);
+            color: #f2f6ff;
+            font-size: 13px;
+        }
+
+        tr:last-child td {
+            border-bottom: none;
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 30px;
+            font-size: 12px;
+            font-weight: 500;
+            background: rgba(70, 180, 120, 0.2);
+            border: 1px solid rgba(70, 220, 140, 0.5);
+            color: #b3ffcf;
+            white-space: nowrap;
+        }
+
+        .status-badge.expiring {
+            background: rgba(255, 180, 40, 0.2);
+            border-color: rgba(255, 170, 0, 0.6);
+            color: #ffe197;
+        }
+
+        .status-badge.used {
+            background: rgba(150, 150, 170, 0.2);
+            border-color: rgba(180, 180, 200, 0.5);
+            color: #cfd7ff;
+        }
+
+        .action-btn {
+            background: transparent;
+            border: none;
+            color: #c0d2ff;
+            font-size: 16px;
+            cursor: pointer;
+            margin: 0 4px;
+            transition: 0.15s;
+            padding: 6px 8px;
+            border-radius: 30px;
+        }
+
+        .action-btn:hover {
+            color: #ff8a8a;
+            background: rgba(255,80,80,0.1);
+        }
+
+        .action-btn.edit:hover {
+            color: #ffd966;
+        }
+
+        /* 分页 */
+        .pagination {
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            gap: 20px;
+            font-size: 14px;
+            color: #b2c9ff;
+            flex-wrap: wrap;
+        }
+
+        .page-controls {
+            display: flex;
+            gap: 8px;
+        }
+
+        .page-btn {
+            background: rgba(255,255,255,0.05);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 30px;
+            padding: 6px 14px;
+            cursor: pointer;
+            transition: 0.15s;
+            user-select: none;
+        }
+
+        .page-btn:not(.disabled):hover {
+            background: rgba(90,140,255,0.3);
+            border-color: #4f9eff;
+        }
+
+        .page-btn.disabled {
+            opacity: 0.3;
+            cursor: not-allowed;
+        }
+
+        /* 辅助 */
+        .text-small {
+            color: #9eb2d9;
+        }
+
+        .id-copy {
+            font-family: monospace;
+            background: rgba(0,0,0,0.2);
+            padding: 3px 6px;
+            border-radius: 16px;
+            font-size: 12px;
+        }
+
+        /* ---------- 响应式设计 ---------- */
+        @media screen and (max-width: 1024px) {
+            .glass-panel {
+                padding: 20px;
+            }
+            .stat-number {
+                font-size: 30px;
+            }
+        }
+
+        @media screen and (max-width: 800px) {
+            .stats-grid {
+                grid-template-columns: repeat(2, 1fr);
+                gap: 14px;
+            }
+            .filter-tabs {
+                width: 100%;
+                justify-content: center;
+            }
+            .add-section {
+                justify-content: center;
+                width: 100%;
+            }
+            .search-wrapper {
+                width: 100%;
+                max-width: 300px;
+            }
+            .top-actions {
+                width: 100%;
+                justify-content: space-between;
+            }
+            .btn-decagen {
+                margin-left: auto;
+            }
+        }
+
+        @media screen and (max-width: 600px) {
+            .glass-panel {
+                padding: 16px 14px;
+                border-radius: 24px;
+            }
+            .title-area h1 {
+                font-size: 22px;
+            }
+            .version-badge {
+                font-size: 13px;
+                padding: 4px 10px;
+            }
+            .stat-card {
+                padding: 14px 12px;
+            }
+            .stat-label {
+                font-size: 14px;
+            }
+            .stat-number {
+                font-size: 26px;
+            }
+            .filter-tab {
+                padding: 5px 12px;
+                font-size: 13px;
+            }
+            .add-input, .btn-glass {
+                width: 100%;
+                flex: 1 1 100%;
+                justify-content: center;
+            }
+            .add-section {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            .search-wrapper {
+                max-width: none;
+                width: 100%;
+            }
+            .top-actions {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            .btn-decagen {
+                justify-content: center;
+                margin-left: 0;
+            }
+            .pagination {
+                justify-content: center;
+            }
+            td, th {
+                padding: 10px 6px;
+                font-size: 12px;
+            }
+            .status-badge {
+                padding: 3px 8px;
+                font-size: 11px;
+            }
+            .action-btn {
+                font-size: 14px;
+                padding: 4px 6px;
+            }
+        }
+
+        @media screen and (max-width: 380px) {
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+            .filter-tabs {
+                gap: 4px;
+            }
+            .filter-tab {
+                padding: 5px 8px;
+                font-size: 12px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="glass-panel">
+        <!-- 头部 -->
+        <div class="header-row">
+            <div class="title-area">
+                <h1>卡密管理后台</h1>
+                <span class="version-badge"><i class="fas fa-bolt" style="margin-right: 6px;"></i>Xinm 1.0.2Max</span>
+            </div>
+            <div class="top-actions">
+                <div class="search-wrapper">
+                    <i class="fas fa-search"></i>
+                    <input type="text" placeholder="Q 搜索卡密/ID..." id="searchInput">
+                </div>
+                <div class="btn-decagen" id="batchGenerateBtn">
+                    <i class="fas fa-layer-group"></i> 十生成
+                </div>
+            </div>
+        </div>
+
+        <!-- 统计卡片 -->
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-label"><i class="fas fa-ticket-alt"></i> 总卡密</div>
+                <div class="stat-number" id="totalCount">0</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label"><i class="fas fa-check-circle"></i> 有效</div>
+                <div class="stat-number" id="validCount">0</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label"><i class="fas fa-hourglass-half"></i> 即将到期</div>
+                <div class="stat-number" id="expiringCount">0</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label"><i class="fas fa-history"></i> 已使用</div>
+                <div class="stat-number" id="usedCount">0</div>
+            </div>
+        </div>
+
+        <!-- 过滤 & 添加栏 -->
+        <div class="filter-bar">
+            <div class="filter-tabs">
+                <span class="filter-tab active" data-filter="all">全部</span>
+                <span class="filter-tab" data-filter="day">天</span>
+                <span class="filter-tab" data-filter="week">周</span>
+                <span class="filter-tab" data-filter="month">月</span>
+                <span class="filter-tab" data-filter="year">年</span>
+                <span class="filter-tab" data-filter="permanent">永久</span>
+            </div>
+            <div class="add-section">
+                <input type="text" class="add-input" placeholder="手动输入卡密 或 点击右边✨" id="manualKeyInput">
+                <button class="btn-glass" id="generateOneBtn"><i class="fas fa-dice"></i> 生成32位</button>
+                <button class="btn-glass" id="addCardBtn"><i class="fas fa-plus-circle"></i> 添加卡密</button>
+            </div>
+        </div>
+
+        <!-- 卡密列表表格 -->
+        <div class="table-container">
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>卡密 (32位)</th>
+                        <th>状态</th>
+                        <th>生成时间</th>
+                        <th>到期时间</th>
+                        <th>天数设备</th>
+                        <th>操作</th>
+                    </tr>
+                </thead>
+                <tbody id="tableBody">
+                    <!-- 动态js渲染 -->
+                </tbody>
+            </table>
+        </div>
+
+        <!-- 分页 -->
+        <div class="pagination">
+            <span id="pageInfo">第1页/共1页</span>
+            <div class="page-controls">
+                <span class="page-btn" id="prevPage"><i class="fas fa-chevron-left"></i> 上一页</span>
+                <span class="page-btn" id="nextPage">下一页 <i class="fas fa-chevron-right"></i></span>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        (function() {
+            // ---------- 工具函数 ----------
+            const generateRandomKey = (length = 32) => {
+                const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
+                let result = '';
+                for (let i = 0; i < length; i++) {
+                    result += chars.charAt(Math.floor(Math.random() * chars.length));
+                }
+                return result;
+            };
+
+            // 格式化时间： YYYY/M/D HH:mm:ss
+            const formatDate = (date) => {
+                const y = date.getFullYear();
+                const m = date.getMonth() + 1;
+                const d = date.getDate();
+                const hh = String(date.getHours()).padStart(2, '0');
+                const mm = String(date.getMinutes()).padStart(2, '0');
+                const ss = String(date.getSeconds()).padStart(2, '0');
+                return `${y}/${m}/${d} ${hh}:${mm}:${ss}`;
+            };
+
+            // 生成默认到期 (模仿图片 2037-07-16 ~)
+            const getDefaultExpire = () => {
+                const d = new Date(2037, 6, 16, 8, 21, 21); // 月份0索引 7月=>6
+                return formatDate(d);
+            };
+
+            // 当前时间字符串
+            const nowStr = () => formatDate(new Date());
+
+            // 判断状态标签
+            const getStatusInfo = (item) => {
+                if (item.status === '已使用') return { text: '已使用', className: 'used' };
+                const now = new Date();
+                const expire = new Date(item.expireTime);
+                if (expire < now) return { text: '已过期', className: 'used' }; // 过期归入used样式
+                const diffDays = Math.ceil((expire - now) / (1000*60*60*24));
+                if (diffDays <= 7) return { text: '即将到期', className: 'expiring' };
+                return { text: '有效', className: '' }; // 有效默认绿色
+            };
+
+            // 初始化模拟数据 (混合一些例子)
+            let cardData = [
+                { id: 26519123, cardKey: '3121ce4d45f2a1b3c4d5e6f7a8b9c0d1', status: '有效', genTime: '2026/2/17 17:20:59', expireTime: '2037/7/16 08:21:21', deviceInfo: '永久' },
+                { id: 26519124, cardKey: 'a1b2c3d4e5f67890a1b2c3d4e5f67890', status: '有效', genTime: '2026/2/18 09:11:22', expireTime: '2026/3/18 09:11:22', deviceInfo: '30天' },
+                { id: 26519125, cardKey: 'f6e5d4c3b2a10987654321fedcba9876', status: '有效', genTime: '2026/2/19 12:34:56', expireTime: '2026/2/25 12:34:56', deviceInfo: '7天' },
+                { id: 26519126, cardKey: '9c8d7e6f5a4b3c2d1e0f1a2b3c4d5e6f', status: '已使用', genTime: '2025/12/01 08:00:00', expireTime: '2026/1/1 00:00:00', deviceInfo: '已绑定' },
+                { id: 26519127, cardKey: '4d5e6f7a8b9c0d1e2f3a4b5c6d7e8f9a', status: '有效', genTime: '2026/2/15 20:15:30', expireTime: '2030/1/1 00:00:00', deviceInfo: '永久' },
+                { id: 26519128, cardKey: '1a2b3c4d5e6f7890a1b2c3d4e5f67890a', status: '有效', genTime: '2026/2/20 10:00:00', expireTime: '2026/3/02 10:00:00', deviceInfo: '10天' },
+                { id: 26519129, cardKey: 'bbccddeeff00112233445566778899aa', status: '有效', genTime: '2026/2/16 14:22:09', expireTime: '2027/2/16 14:22:09', deviceInfo: '1年' },
+                { id: 26519130, cardKey: 'cafebabe12345678deadbeef87654321', status: '已使用', genTime: '2026/1/05 11:11:11', expireTime: '2026/1/20 11:11:11', deviceInfo: '已使用' },
+                { id: 26519131, cardKey: '9876543210abcdef9876543210abcdef', status: '有效', genTime: '2026/2/21 16:40:00', expireTime: '2026/2/28 16:40:00', deviceInfo: '7天' },
+            ];
+
+            // 自增id种子
+            let maxId = Math.max(...cardData.map(c => c.id)) + 1;
+
+            // 过滤/分页状态
+            let currentFilter = 'all';        // all, day, week, month, year, permanent
+            let searchKeyword = '';
+            let currentPage = 1;
+            const rowsPerPage = 5; // 为了演示明显，每页5条，可自行修改
+
+            // DOM元素
+            const tbody = document.getElementById('tableBody');
+            const totalSpan = document.getElementById('totalCount');
+            const validSpan = document.getElementById('validCount');
+            const expiringSpan = document.getElementById('expiringCount');
+            const usedSpan = document.getElementById('usedCount');
+            const pageInfo = document.getElementById('pageInfo');
+            const prevBtn = document.getElementById('prevPage');
+            const nextBtn = document.getElementById('nextPage');
+            const searchInput = document.getElementById('searchInput');
+            const batchBtn = document.getElementById('batchGenerateBtn');
+            const generateOneBtn = document.getElementById('generateOneBtn');
+            const addCardBtn = document.getElementById('addCardBtn');
+            const manualInput = document.getElementById('manualKeyInput');
+            const filterTabs = document.querySelectorAll('.filter-tab');
+
+            // 辅助函数：计算统计数字
+            function updateStats() {
+                const total = cardData.length;
+                const now = new Date();
+                let valid = 0, expiring = 0, used = 0;
+
+                cardData.forEach(item => {
+                    if (item.status === '已使用') {
+                        used++;
+                    } else {
+                        const expire = new Date(item.expireTime);
+                        if (expire < now) {
+                            used++; // 过期计入已使用灰色显示（简化）
+                        } else {
+                            valid++;
+                            const diffDays = (expire - now) / (1000*60*60*24);
+                            if (diffDays <= 7) expiring++;
+                        }
+                    }
+                });
+
+                totalSpan.innerText = total;
+                validSpan.innerText = valid;
+                expiringSpan.innerText = expiring;
+                usedSpan.innerText = used;
+            }
+
+            // 过滤核心函数 (同时考虑filter和搜索)
+            function getFilteredData() {
+                return cardData.filter(item => {
+                    // 搜索过滤 (id或卡密包含)
+                    if (searchKeyword) {
+                        const kw = searchKeyword.toLowerCase();
+                        if (!item.id.toString().includes(kw) && !item.cardKey.toLowerCase().includes(kw)) {
+                            return false;
+                        }
+                    }
+
+                    // 有效期tab过滤
+                    if (currentFilter === 'all') return true;
+                    const now = new Date();
+                    const expire = new Date(item.expireTime);
+                    const diffDays = (expire - now) / (1000*60*60*24);
+
+                    // 已使用的卡密不参与有效期筛选 (或者你也可以不过滤它们，但为了逻辑更清晰，已使用不在"天周月年永久"里出现)
+                    if (item.status === '已使用' || expire < now) {
+                        // 已使用或过期不显示在有效期筛选 (但是全部里会显示)
+                        return false;
+                    }
+
+                    switch (currentFilter) {
+                        case 'day': return diffDays <= 1;
+                        case 'week': return diffDays <= 7;
+                        case 'month': return diffDays <= 30;
+                        case 'year': return diffDays <= 365;
+                        case 'permanent': return diffDays > 365; // 大于一年视为永久
+                        default: return true;
+                    }
+                });
+            }
+
+            // 渲染表格 (带分页)
+            function renderTable() {
+                const filtered = getFilteredData();
+                const totalPages = Math.max(1, Math.ceil(filtered.length / rowsPerPage));
+                if (currentPage > totalPages) currentPage = totalPages;
+                const start = (currentPage - 1) * rowsPerPage;
+                const pageData = filtered.slice(start, start + rowsPerPage);
+
+                let html = '';
+                pageData.forEach(item => {
+                    const status = getStatusInfo(item);
+                    // 操作按钮：删除 + 编辑占位 (编辑不实现复杂逻辑，仅展示)
+                    html += `<tr>
+                        <td><span class="id-copy">${item.id}</span></td>
+                        <td style="font-family: monospace; max-width: 180px; overflow: hidden; text-overflow: ellipsis;" title="${item.cardKey}">${item.cardKey.substr(0, 14)}...${item.cardKey.substr(-4)}</td>
+                        <td><span class="status-badge ${status.className}">${status.text}</span></td>
+                        <td>${item.genTime}</td>
+                        <td>${item.expireTime}</td>
+                        <td>${item.deviceInfo}</td>
+                        <td>
+                            <button class="action-btn edit" data-id="${item.id}" title="编辑(演示)"><i class="fas fa-edit"></i></button>
+                            <button class="action-btn" data-id="${item.id}" data-action="delete" title="删除"><i class="fas fa-trash-alt"></i></button>
+                        </td>
+                    </tr>`;
+                });
+
+                if (pageData.length === 0) {
+                    html = `<tr><td colspan="7" style="text-align:center; padding:40px;">暂无卡密 ✦ 点击生成或添加</td></tr>`;
+                }
+
+                tbody.innerHTML = html;
+                pageInfo.innerText = `第${currentPage}页/共${totalPages}页`;
+                prevBtn.classList.toggle('disabled', currentPage === 1);
+                nextBtn.classList.toggle('disabled', currentPage === totalPages);
+
+                updateStats();
+            }
+
+            // 重新计算并刷新（保持当前页尽量合法）
+            function refresh(keepPage = true) {
+                const filtered = getFilteredData();
+                const totalPages = Math.ceil(filtered.length / rowsPerPage);
+                if (!keepPage || currentPage > totalPages) currentPage = totalPages || 1;
+                renderTable();
+            }
+
+            // 添加卡密 (手动输入或随机)
+            function addCard(manualKey = null) {
+                let key = manualKey;
+                if (!key || key.trim() === '') {
+                    key = generateRandomKey(32);
+                } else {
+                    if (key.length > 32) key = key.slice(0, 32); // 截断
+                    else if (key.length < 32) {
+                        // 补足到32位 (后面补随机)
+                        key = key + generateRandomKey(32 - key.length);
+                    }
+                }
+
+                const newCard = {
+                    id: maxId++,
+                    cardKey: key,
+                    status: '有效',
+                    genTime: nowStr(),
+                    expireTime: getDefaultExpire(),
+                    deviceInfo: '永久',
+                };
+                cardData.push(newCard);
+                // 跳转到第一页以看到新卡
+                currentPage = 1;
+                refresh(false);
+            }
+
+            // 批量生成10个
+            function batchGenerate(count = 10) {
+                for (let i = 0; i < count; i++) {
+                    const key = generateRandomKey(32);
+                    const newCard = {
+                        id: maxId++,
+                        cardKey: key,
+                        status: '有效',
+                        genTime: nowStr(),
+                        expireTime: getDefaultExpire(),
+                        deviceInfo: '永久',
+                    };
+                    cardData.push(newCard);
+                }
+                currentPage = 1;
+                refresh(false);
+            }
+
+            // 删除卡密
+            function deleteCard(id) {
+                cardData = cardData.filter(c => c.id !== id);
+                refresh(true);
+            }
+
+            // 事件绑定
+            // 过滤tab
+            filterTabs.forEach(tab => {
+                tab.addEventListener('click', (e) => {
+                    filterTabs.forEach(t => t.classList.remove('active'));
+                    tab.classList.add('active');
+                    currentFilter = tab.dataset.filter;
+                    currentPage = 1;
+                    refresh(false);
+                });
+            });
+
+            // 搜索
+            searchInput.addEventListener('input', (e) => {
+                searchKeyword = e.target.value.trim();
+                currentPage = 1;
+                refresh(false);
+            });
+
+            // 生成单个 (填入输入框，而不是直接添加)
+            generateOneBtn.addEventListener('click', () => {
+                manualInput.value = generateRandomKey(32);
+            });
+
+            // 添加卡密 (使用输入框的值)
+            addCardBtn.addEventListener('click', () => {
+                addCard(manualInput.value.trim());
+                manualInput.value = ''; // 清空
+            });
+
+            // 十生成
+            batchBtn.addEventListener('click', () => {
+                batchGenerate(10);
+            });
+
+            // 分页
+            prevBtn.addEventListener('click', () => {
+                if (currentPage > 1) {
+                    currentPage--;
+                    renderTable();
+                }
+            });
+            nextBtn.addEventListener('click', () => {
+                const filtered = getFilteredData();
+                const totalPages = Math.ceil(filtered.length / rowsPerPage);
+                if (currentPage < totalPages) {
+                    currentPage++;
+                    renderTable();
+                }
+            });
+
+            // 操作按钮（通过事件委托）
+            tbody.addEventListener('click', (e) => {
+                const btn = e.target.closest('button');
+                if (!btn) return;
+                const id = Number(btn.dataset.id);
+                if (btn.dataset.action === 'delete') {
+                    if (confirm('确定删除该卡密吗？')) {
+                        deleteCard(id);
+                    }
+                } else if (btn.classList.contains('edit')) {
+                    alert('演示模式，编辑功能可按需实现。当前卡密ID: ' + id);
+                }
+            });
+
+            // 初始化
+            refresh(false);
+        })();
+    </script>
+</body>
+</html>
